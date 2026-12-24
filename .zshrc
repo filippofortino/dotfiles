@@ -80,7 +80,11 @@ ZSH_CUSTOM=$DOTFILES
 # Add wisely, as too many plugins slow down shell startup.
 plugins=(artisan git)
 
-source $ZSH/oh-my-zsh.sh
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  source "$DOTFILES/path.zsh"
+fi
 
 # User configuration
 
@@ -109,82 +113,40 @@ export LANG=en_US.UTF-8
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-# Herd injected PHP binary.
-export PHP_INI_SCAN_DIR="$HOME/Library/Application Support/Herd/config/php/":$PHP_INI_SCAN_DIR
+# Laravel Herd
+herd_dir="$HOME/Library/Application Support/Herd"
+herd_php="$herd_dir/config/php"
+if [[ -d "$herd_php" ]]; then
+  if [[ ":${PHP_INI_SCAN_DIR-}:" != *":$herd_php/:"* ]]; then
+    export PHP_INI_SCAN_DIR="$herd_php/:${PHP_INI_SCAN_DIR-}"
+  fi
+  export HERD_PHP_74_INI_SCAN_DIR="$herd_php/74/"
+  export HERD_PHP_81_INI_SCAN_DIR="$herd_php/81/"
+  export HERD_PHP_82_INI_SCAN_DIR="$herd_php/82/"
+  export HERD_PHP_83_INI_SCAN_DIR="$herd_php/83/"
+  export HERD_PHP_84_INI_SCAN_DIR="$herd_php/84/"
+  export HERD_PHP_85_INI_SCAN_DIR="$herd_php/85/"
+  export HERD_PHP_86_INI_SCAN_DIR="$herd_php/86"
+fi
 
-# Herd injected NVM configuration
-export NVM_DIR="$HOME/Library/Application Support/Herd/config/nvm"
+export NVM_DIR="$herd_dir/config/nvm"
+if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+  source "$NVM_DIR/nvm.sh"
+  if (( $+functions[nvm_find_nvmrc] )) && [[ -r /Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh ]]; then
+    source "/Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh"
+  fi
+fi
+add_to_path "$herd_dir/bin"
+unset herd_dir herd_php
 
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+add_to_path "$HOME/.local/bin"
 
-[[ -f "/Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh" ]] && builtin source "/Applications/Herd.app/Contents/Resources/config/shell/zshrc.zsh"
-
-# Herd injected PHP 7.4 configuration.
-# export HERD_PHP_74_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/74/"
-
-# Herd injected PHP 8.3 configuration.
-# export HERD_PHP_83_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/83/"
-
-# Herd injected PHP 8.2 configuration.
-# export HERD_PHP_82_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/82/"
-
-# Herd injected PHP 8.1 configuration.
-# export HERD_PHP_81_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/81/"
-
-# Herd injected PHP 8.0 configuration.
-# export HERD_PHP_80_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/80/"
-
-# Herd injected PHP binary.
-# export PATH="/Users/driesvints/Library/Application Support/Herd/bin/":$PATH
-
-# Herd injected PHP 8.4 configuration.
-# export HERD_PHP_84_INI_SCAN_DIR="/Users/driesvints/Library/Application Support/Herd/config/php/84/"
-
-
-# Herd injected PHP 8.4 configuration.
-export HERD_PHP_84_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/84/"
-
-
-# Herd injected PHP 8.3 configuration.
-export HERD_PHP_83_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/83/"
-
-
-# Herd injected PHP binary.
-export PATH="/Users/filippo/Library/Application Support/Herd/bin/":$PATH
-
-
-# Herd injected PHP 8.5 configuration.
-export HERD_PHP_85_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/85/"
-
-
-# Herd injected PHP 7.4 configuration.
-export HERD_PHP_74_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/74/"
-
-# Added by Antigravity
-export PATH="/Users/filippo/.antigravity/antigravity/bin:$PATH"
-export PATH="$HOME/.local/bin:$PATH"
-
-# Added by Antigravity
-export PATH="/Users/filippo/.antigravity/antigravity/bin:$PATH"
-
-# bun completions
-[ -s "/Users/filippo/.bun/_bun" ] && source "/Users/filippo/.bun/_bun"
-
-# bun
+# Bun
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+add_to_path "$BUN_INSTALL/bin"
+[[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
 
-
-# Herd injected PHP 8.2 configuration.
-export HERD_PHP_82_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/82/"
-
-
-# Herd injected PHP 8.1 configuration.
-export HERD_PHP_81_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/81/"
-
-# Vite+ bin (https://viteplus.dev)
-. "$HOME/.vite-plus/env"
-
-
-# Herd injected PHP 8.6 configuration.
-export HERD_PHP_86_INI_SCAN_DIR="/Users/filippo/Library/Application Support/Herd/config/php/86"
+# Vite+
+if [[ -s "$HOME/.vite-plus/env" ]]; then
+  source "$HOME/.vite-plus/env"
+fi
